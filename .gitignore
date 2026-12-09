@@ -1,0 +1,26 @@
+# Environment files (keep .env.example tracked)
+.env*
+!.env.example
+
+# Credentials / secrets
+credentials.json
+token_*.json
+
+# Dependencies
+node_modules
+
+# Next.js
+.next
+
+# Caches
+.cache
+
+# MCP / Claude local config
+.mcp.json
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# Samples
+samples/

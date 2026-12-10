@@ -11,9 +11,16 @@ node_modules
 
 # Next.js
 .next
+next-env.d.ts
+*.tsbuildinfo
+.vercel
 
 # Caches
 .cache
+
+# OS
+.DS_Store
+*.pem
 
 # MCP / Claude local config
 .mcp.json

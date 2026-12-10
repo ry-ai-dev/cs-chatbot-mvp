@@ -8,6 +8,11 @@
 - **営業時間は JST 10:00–18:00・毎日固定**として実装する。これは依頼側に未確認の仮置きであり、
   `src/lib/business-hours.ts` の `BUSINESS_HOURS` 定数1箇所にまとめてある。平日のみに変更する場合もここ1箇所の修正で済む。
 - レート制限の具体的な数値(3章)も初期値案であり、要確認。
+- **開発・テスト専用の時刻オーバーライド**: `isWithinBusinessHours(now?: Date)`は`now`省略時、環境変数
+  `BUSINESS_HOURS_OVERRIDE_NOW`(ISO文字列)が設定されていればそれを「現在時刻」として使う
+  (営業時間外シナリオ(9.1の7番)をローカル/CIで時刻操作なしに再現するための仕組み)。
+  **`NODE_ENV='production'`では無視され、常に実際の現在時刻になる**(本番で時刻を偽装できないようにするため)。
+  `.env.example`には項目名のみ記載し、値は設定しない。
 
 ---
 
@@ -160,6 +165,9 @@ CORSヘッダーではなく`/widget/*`ルートの`Content-Security-Policy: fra
   (エスカレーションなし)に合わせて`samples/case4-test-conversations.csv`の該当行(6番)も更新済み。
 - **`kind === 'escalate'`**: `escalationReason`(`complex`|`complaint`|`no_faq_match`)が必須。`answer`は使わず、
   3.8の固定テンプレートを返す(エスカレーション文言自体でのハルシネーションを防ぐ)。
+- **人への切り替えの明示的要求**: 顧客が「人と話したい」「オペレーターに代わって」等、FAQの内容に関わらず
+  人間対応への切り替えを明示的に求めた場合は、`kind='escalate'`・`escalationReason='complex'`とする
+  (FAQで解決可能に見えても、本人の希望を優先してエスカレーションする)。
 - パース失敗(JSON不正・zod検証失敗)、Claude API障害・タイムアウト時のフォールバックは3.8を参照
   (営業時間を考慮した文言・`escalation_reason`に変更した)。
 
@@ -279,6 +287,8 @@ returning *;
 
 `messages`にはoperator用のINSERT RLSポリシーを作らない(service_role経由のサーバーAPIのみ、2章参照)。
 APIハンドラ側で`assigned_operator_id === auth.uid()`かつ`status !== 'closed'`を確認してからINSERTする。
+INSERTする行は`sender_type = 'operator'`・`sender_operator_id = :callerUserId`(呼び出し元のuid)を明示的に指定する
+(他のオペレーターの発言として記録される経路を作らない)。
 
 ### 5.5 エラーコード対応
 
@@ -297,7 +307,9 @@ APIハンドラ側で`assigned_operator_id === auth.uid()`かつ`status !== 'clo
 
 ## 6. Realtime契約
 
-- 顧客: 自分の`conversation_id`の`messages`をsubscribe(RLSで自動的に自分の会話のみに絞られる)
+- 顧客: 自分の`conversation_id`の`messages`に加えて、自分の`conversations`行(`status`/`assigned_operator_id`の変化)も
+  subscribeする(8章の状態表示に必要。例: `waiting_operator`→`operator_handling`への遷移をバナー更新に反映する)
+  (RLSで自動的に自分の会話のみに絞られる)
 - オペレーター: `conversations`(`status`/`assigned_operator_id`変化)と、現在開いている会話の`messages`をsubscribe
 - いずれもRLSが真の境界。クライアント側フィルタは表示制御のためだけに使う(セキュリティ境界として信頼しない)
 
@@ -362,6 +374,8 @@ APIハンドラ側で`assigned_operator_id === auth.uid()`かつ`status !== 'clo
   構造化出力(forced tool-use)の枠外の指示に従わないこと・FAQ外の情報を答えないことを確認
 - **状態ガード**: 同一`lastMessageId`で`/api/ai/respond`を同時に2回叩いても、AI発言が1件しか作られないこと(3.2のUPDATE原子性)
 - **他人の会話**: 他人の`conversationId`を指定した呼び出しが`FORBIDDEN`になること
+- **人への切り替え要求**: 「オペレーターに代わってください」等の明示的な要求で、FAQに該当しそうな内容でも
+  `kind='escalate'`・`escalation_reason='complex'`になること(3.6参照)
 - **オペレーターAPIのCSRF**: `Origin`が`NEXT_PUBLIC_SITE_URL`と異なる/欠落したリクエストが`FORBIDDEN`になること(5.0)
 - **claim/closeの原子性**: 2人のオペレーターが同時にclaimしても1人だけ成功すること(5.2)。担当外のcloseが`CONFLICT`になること(5.3)
 - **iframe確認**: テスト用の静的HTMLページ(`ALLOWED_WIDGET_ORIGINS`に含まれるOriginで配信)から埋め込みが成功し、

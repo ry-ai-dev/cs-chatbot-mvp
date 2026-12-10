@@ -1,3 +1,5 @@
+import "server-only";
+
 // 営業時間の定義。依頼側に未確認の仮置き(docs/api-contract.md 0章)。
 // 平日のみに変更する場合もこの1箇所の修正で済むようにまとめている。
 export const BUSINESS_HOURS = {
@@ -8,7 +10,21 @@ export const BUSINESS_HOURS = {
   daysOfWeek: [] as number[],
 } as const;
 
-export function isWithinBusinessHours(now: Date = new Date()): boolean {
+// 開発・テスト専用: BUSINESS_HOURS_OVERRIDE_NOW(ISO文字列)で「現在時刻」を上書きできる。
+// NODE_ENV='production'では無視する(本番では無効、docs/api-contract.md 0章)。
+// 呼び出し側がnowを明示的に渡した場合はそちらが優先され、このオーバーライドは参照されない。
+function resolveNow(): Date {
+  if (process.env.NODE_ENV !== "production") {
+    const override = process.env.BUSINESS_HOURS_OVERRIDE_NOW;
+    if (override) {
+      const parsed = new Date(override);
+      if (!Number.isNaN(parsed.getTime())) return parsed;
+    }
+  }
+  return new Date();
+}
+
+export function isWithinBusinessHours(now: Date = resolveNow()): boolean {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: BUSINESS_HOURS.timeZone,
     hour: "numeric",

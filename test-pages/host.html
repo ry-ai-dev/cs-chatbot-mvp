@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>host page (widget embedding test)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 40px; background: #f4f4f0; color: #222; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 20px; }
+  code { background: #eee; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ECサイト(ホストページ)想定 - ウィジェット埋め込みテスト</h1>
+  <p>
+    このページは <code>test-pages/host.html</code> です。このページ自体を widget アプリとは
+    <strong>別オリジン</strong>(別ポート)で配信した状態で開いてください
+    (手順は <code>test-pages/README.md</code> を参照)。
+  </p>
+  <p>
+    このページのオリジンが widget 側の <code>ALLOWED_WIDGET_ORIGINS</code> に含まれていれば、
+    右下にチャットのトグルボタンが表示され、クリックするとチャットパネルが開きます。
+    含まれていない場合は <code>frame-ancestors</code> によりiframeの読み込みがブロックされ、
+    ブラウザのコンソールにCSP違反のエラーが出ます(ボタンは出てもパネルは空白のままになります)。
+  </p>
+  <p>埋め込み元のURLは下の1行だけです(<code>data-widget-url</code> を実際の widget ホストに合わせて変更してください)。</p>
+</main>
+
+<script src="http://localhost:3003/widget-loader.js" data-widget-url="http://localhost:3003"></script>
+</body>
+</html>

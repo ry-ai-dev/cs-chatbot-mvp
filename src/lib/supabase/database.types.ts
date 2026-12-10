@@ -16,33 +16,42 @@ export type Database = {
     Tables: {
       conversations: {
         Row: {
+          ai_responding_at: string | null
           assigned_operator_id: string | null
           category: string | null
           created_at: string
           customer_id: string
           escalation_reason: string | null
           id: string
+          last_message_id: string | null
+          last_message_sender_type: string | null
           status: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          ai_responding_at?: string | null
           assigned_operator_id?: string | null
           category?: string | null
           created_at?: string
           customer_id: string
           escalation_reason?: string | null
           id?: string
+          last_message_id?: string | null
+          last_message_sender_type?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
+          ai_responding_at?: string | null
           assigned_operator_id?: string | null
           category?: string | null
           created_at?: string
           customer_id?: string
           escalation_reason?: string | null
           id?: string
+          last_message_id?: string | null
+          last_message_sender_type?: string | null
           status?: string
           updated_at?: string
         }
@@ -52,6 +61,13 @@ export type Database = {
             columns: ["assigned_operator_id"]
             isOneToOne: false
             referencedRelation: "operators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_last_message_id_fkey"
+            columns: ["last_message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]

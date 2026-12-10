@@ -95,7 +95,11 @@ async function main() {
   }
   cleanup.conversationIds.push(convA.id, convB.id);
 
-  await clientA.from("messages").insert({ conversation_id: convA.id, sender_type: "customer", content: "Aのメッセージ" });
+  const { data: ownMessageA } = await clientA
+    .from("messages")
+    .insert({ conversation_id: convA.id, sender_type: "customer", content: "Aのメッセージ" })
+    .select()
+    .single();
   await clientB.from("messages").insert({ conversation_id: convB.id, sender_type: "customer", content: "Bのメッセージ" });
 
   // --- REST(RLS)経由の一覧・単体取得での分離確認 ---
@@ -111,6 +115,85 @@ async function main() {
 
   const { data: crossMessages } = await clientA.from("messages").select("*").eq("conversation_id", convB.id);
   record("メッセージ: AがBの会話のメッセージを取得できない", Array.isArray(crossMessages) && crossMessages.length === 0);
+
+  // --- 書き込み拒否の確認(お客様権限(anon key + 匿名サインイン)での不正な書き込みが実際に拒否されることの実測) ---
+
+  // A→Bの会話へのメッセージINSERT(他人の会話への書き込み)
+  const { error: insertForeignErr } = await clientA
+    .from("messages")
+    .insert({ conversation_id: convB.id, sender_type: "customer", content: "Aによる不正な書き込み" });
+  record("書き込み拒否: AがBの会話にメッセージをINSERTできない", insertForeignErr !== null);
+
+  // A→自分の会話にsender_type='ai'でINSERT(なりすまし)
+  const { error: insertAsAiErr } = await clientA
+    .from("messages")
+    .insert({ conversation_id: convA.id, sender_type: "ai", content: "AIになりすまし" });
+  record("書き込み拒否: Aがsender_type='ai'でINSERTできない", insertAsAiErr !== null);
+
+  // A→自分の会話にsender_type='operator'でINSERT(なりすまし)
+  const { error: insertAsOperatorErr } = await clientA
+    .from("messages")
+    .insert({ conversation_id: convA.id, sender_type: "operator", content: "オペレーターになりすまし" });
+  record("書き込み拒否: Aがsender_type='operator'でINSERTできない", insertAsOperatorErr !== null);
+
+  // A→自分の会話のstatus/assigned_operator_idをUPDATE(clientにUPDATE権限自体が無い。5.-/8章: 状態遷移はservice_roleのみ)
+  const { error: updateStatusErr } = await clientA
+    .from("conversations")
+    .update({ status: "operator_handling", assigned_operator_id: authA.user.id })
+    .eq("id", convA.id);
+  const { data: convAAfterUpdate } = await clientA.from("conversations").select("*").eq("id", convA.id).single();
+  record(
+    "書き込み拒否: Aが自分の会話のstatus/assignedをUPDATEできない(変更が反映されない)",
+    updateStatusErr !== null &&
+      convAAfterUpdate?.status === "ai_handling" &&
+      convAAfterUpdate?.assigned_operator_id === null
+  );
+
+  // A→自分のメッセージをUPDATE(会話ログは不変。clientにUPDATE権限自体が無い)
+  const { error: updateOwnMessageErr } = await clientA
+    .from("messages")
+    .update({ content: "書き換え済み" })
+    .eq("id", ownMessageA.id);
+  const { data: ownMessageAfterUpdate } = await clientA
+    .from("messages")
+    .select("*")
+    .eq("id", ownMessageA.id)
+    .single();
+  record(
+    "書き込み拒否: Aが自分のメッセージをUPDATEできない(内容が変わらない)",
+    updateOwnMessageErr !== null && ownMessageAfterUpdate?.content === "Aのメッセージ"
+  );
+
+  // A→自分のメッセージをDELETE(会話ログは不変。clientにDELETE権限自体が無い)
+  const { error: deleteOwnMessageErr } = await clientA.from("messages").delete().eq("id", ownMessageA.id);
+  const { data: ownMessageAfterDelete } = await clientA
+    .from("messages")
+    .select("id")
+    .eq("id", ownMessageA.id)
+    .maybeSingle();
+  record(
+    "書き込み拒否: Aが自分のメッセージをDELETEできない(行が残っている)",
+    deleteOwnMessageErr !== null && ownMessageAfterDelete !== null
+  );
+
+  // A→faqsテーブルの読み取り(GRANTが一切無い。service_role専用)
+  const { data: faqsRead, error: faqsErr } = await clientA.from("faqs").select("*");
+  record(
+    "読み取り拒否: AがfaqsテーブルからFAQ本文を取得できない",
+    faqsErr !== null || (Array.isArray(faqsRead) && faqsRead.length === 0)
+  );
+
+  // A→2001文字のメッセージをINSERT(check制約: char_length(trim(content)) between 1 and 2000)
+  const { error: tooLongErr } = await clientA
+    .from("messages")
+    .insert({ conversation_id: convA.id, sender_type: "customer", content: "あ".repeat(2001) });
+  record("書き込み拒否: 2001文字のメッセージをINSERTできない", tooLongErr !== null);
+
+  // A→空白のみのメッセージをINSERT(check制約: trim後1文字以上)
+  const { error: blankErr } = await clientA
+    .from("messages")
+    .insert({ conversation_id: convA.id, sender_type: "customer", content: "   " });
+  record("書き込み拒否: 空白のみのメッセージをINSERTできない", blankErr !== null);
 
   // --- Realtime(postgres_changes)での分離確認 ---
   const channelA = clientA

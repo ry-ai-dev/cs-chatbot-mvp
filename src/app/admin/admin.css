@@ -1,0 +1,271 @@
+/* 管理画面専用のプレーンCSS(追加npm依存なし)。 */
+
+.admin-login {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background: #f4f5f7;
+  padding: 16px;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 360px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.admin-login-card h1 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.admin-field label {
+  font-size: 13px;
+  color: #444;
+}
+
+.admin-field input,
+.admin-field textarea {
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.admin-button {
+  display: inline-block;
+  font-size: 14px;
+  padding: 8px 14px;
+  border: 1px solid #2554c7;
+  border-radius: 4px;
+  background: #2554c7;
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.admin-button.secondary {
+  background: #fff;
+  color: #2554c7;
+}
+
+.admin-button.danger {
+  background: #c0392b;
+  border-color: #c0392b;
+}
+
+.admin-message {
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+.admin-message.error {
+  color: #c0392b;
+}
+
+.admin-message.success {
+  color: #1a7f37;
+}
+
+.admin-shell {
+  min-height: 100vh;
+  background: #f4f5f7;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 10px 20px;
+}
+
+.admin-header a {
+  color: #2554c7;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.admin-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #444;
+}
+
+.admin-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.admin-board-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 720px) {
+  .admin-board-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-column h2 {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+
+.admin-conv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-conv-item {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-conv-item a {
+  color: #222;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.admin-conv-item a:hover {
+  text-decoration: underline;
+}
+
+.admin-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: #eee;
+  color: #555;
+}
+
+.admin-badge.waiting {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.admin-badge.mine {
+  background: #d6e6ff;
+  color: #1c3f91;
+}
+
+.admin-badge.closed {
+  background: #e2e2e2;
+  color: #666;
+}
+
+.admin-empty {
+  font-size: 13px;
+  color: #777;
+}
+
+.admin-back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.admin-conv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-conv-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 12px;
+  min-height: 200px;
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.admin-message-bubble {
+  max-width: 80%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.admin-message-bubble .admin-message-meta {
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 2px;
+}
+
+.admin-message-bubble.customer {
+  align-self: flex-start;
+  background: #f1f1f1;
+}
+
+.admin-message-bubble.ai {
+  align-self: flex-start;
+  background: #e8f4ff;
+}
+
+.admin-message-bubble.operator {
+  align-self: flex-end;
+  background: #d6e6ff;
+}
+
+.admin-reply-form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.admin-reply-form textarea {
+  flex: 1;
+  min-height: 60px;
+  resize: vertical;
+}

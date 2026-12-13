@@ -1,0 +1,270 @@
+/*
+ * 「ボタニカ」(自然派スキンケア)想定の落ち着いた緑系トーン。
+ * 色は変数化してあるので、ブランドが変わってもここだけ差し替えれば済む。
+ */
+:root {
+  --cs-color-primary: #4b6b4f;
+  --cs-color-primary-dark: #35492f;
+  --cs-color-primary-light: #e8efe6;
+  --cs-color-accent: #8ca98f;
+  --cs-color-bg: #fbfaf7;
+  --cs-color-surface: #ffffff;
+  --cs-color-text: #2f3a2f;
+  --cs-color-text-muted: #6b7a6b;
+  --cs-color-border: #d9e3d6;
+  --cs-color-banner-bg: #f1f6ef;
+  --cs-color-banner-text: #3f5a42;
+  --cs-color-danger-bg: #fdecec;
+  --cs-color-danger-text: #8a3b3b;
+  --cs-color-customer-bubble-bg: var(--cs-color-primary);
+  --cs-color-customer-bubble-text: #ffffff;
+  --cs-color-ai-bubble-bg: #eef3ec;
+  --cs-color-operator-bubble-bg: #fff3dc;
+  --cs-radius: 14px;
+  --cs-font: system-ui, -apple-system, "Hiragino Sans", "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--cs-color-bg);
+  font-family: var(--cs-font);
+  color: var(--cs-color-text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.cs-widget {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 100%;
+  background: var(--cs-color-bg);
+  font-size: 14px;
+}
+
+.cs-widget__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--cs-color-primary);
+  color: #ffffff;
+}
+
+.cs-widget__brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.cs-widget__brand-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.cs-widget__brand-sub {
+  font-size: 11px;
+  color: var(--cs-color-primary-light);
+}
+
+.cs-widget__close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.cs-widget__close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.cs-widget__banner {
+  padding: 8px 16px;
+  font-size: 12.5px;
+  background: var(--cs-color-banner-bg);
+  color: var(--cs-color-banner-text);
+  border-bottom: 1px solid var(--cs-color-border);
+}
+
+.cs-widget__banner--closed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-widget__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--cs-color-surface);
+}
+
+.cs-widget__bubble-row {
+  display: flex;
+}
+
+.cs-widget__bubble-row--customer {
+  justify-content: flex-end;
+}
+
+.cs-widget__bubble-row--ai,
+.cs-widget__bubble-row--operator {
+  justify-content: flex-start;
+}
+
+.cs-widget__bubble {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: var(--cs-radius);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.cs-widget__bubble-row--customer .cs-widget__bubble {
+  background: var(--cs-color-customer-bubble-bg);
+  color: var(--cs-color-customer-bubble-text);
+  border-bottom-right-radius: 4px;
+}
+
+.cs-widget__bubble-row--ai .cs-widget__bubble {
+  background: var(--cs-color-ai-bubble-bg);
+  color: var(--cs-color-text);
+  border-bottom-left-radius: 4px;
+}
+
+.cs-widget__bubble-row--operator .cs-widget__bubble {
+  background: var(--cs-color-operator-bubble-bg);
+  color: var(--cs-color-text);
+  border-bottom-left-radius: 4px;
+}
+
+.cs-widget__sender-label {
+  display: block;
+  font-size: 10.5px;
+  color: var(--cs-color-text-muted);
+  margin-bottom: 2px;
+}
+
+.cs-widget__typing {
+  font-size: 12px;
+  color: var(--cs-color-text-muted);
+  padding: 0 12px 6px;
+}
+
+.cs-widget__error {
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--cs-color-danger-bg);
+  color: var(--cs-color-danger-text);
+  font-size: 12.5px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-widget__error-dismiss {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--cs-color-danger-text);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+}
+
+.cs-widget__composer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--cs-color-border);
+  background: var(--cs-color-surface);
+}
+
+.cs-widget__textarea {
+  flex: 1;
+  resize: none;
+  border: 1px solid var(--cs-color-border);
+  border-radius: var(--cs-radius);
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  min-height: 38px;
+  max-height: 96px;
+  color: var(--cs-color-text);
+  background: var(--cs-color-bg);
+}
+
+.cs-widget__textarea:disabled {
+  background: var(--cs-color-border);
+  color: var(--cs-color-text-muted);
+}
+
+.cs-widget__send {
+  appearance: none;
+  border: none;
+  border-radius: var(--cs-radius);
+  padding: 0 16px;
+  background: var(--cs-color-primary);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.cs-widget__send:disabled {
+  background: var(--cs-color-accent);
+  cursor: not-allowed;
+}
+
+.cs-widget__new-conversation {
+  appearance: none;
+  border: 1px solid var(--cs-color-primary);
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: var(--cs-color-surface);
+  color: var(--cs-color-primary-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cs-widget__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--cs-color-text-muted);
+  font-size: 13px;
+  padding: 24px;
+  text-align: center;
+}
+
+@media (max-width: 400px) {
+  .cs-widget {
+    font-size: 13px;
+  }
+
+  .cs-widget__bubble {
+    max-width: 88%;
+  }
+}

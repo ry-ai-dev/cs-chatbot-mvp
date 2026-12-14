@@ -93,6 +93,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   background: #fff;
   border-bottom: 1px solid #ddd;
   padding: 10px 20px;
@@ -107,9 +109,19 @@
 .admin-header-right {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 12px;
   font-size: 13px;
   color: #444;
+  min-width: 0;
+}
+
+.admin-header-right span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 50vw;
 }
 
 .admin-main {

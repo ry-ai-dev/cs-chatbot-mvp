@@ -178,19 +178,32 @@ npm run build && npm run start
 4. 返信欄からメッセージを送信する。顧客側にはRealtimeで即座に届く。
 5. 対応が終わったら「対応完了」を押す。会話は`closed`になり、以後は顧客側から新しい会話として再開される。
 
-### 4.3 スクリーンショット(TODO: 未取得)
+### 4.3 スクリーンショット
 
-以下を撮影し、`docs/screenshots/` に配置したうえで、このREADMEの該当箇所にリンクを追加してください(現時点ではファイル・リンクとも未作成です)。
+`docs/screenshots/` に6枚を配置済み。ファイル名はWindowsの既定の自動命名(`スクリーンショット 日時.png`)で、**ファイル名自体には「どの画面か」を示す情報がない**ため、内容は確認せず撮影時刻の順序のみを手がかりに暫定の割り当て案を示す(要確認・要修正)。
 
-- [ ] `docs/screenshots/01-widget-closed.png` — ウィジェット折りたたみ時(トグルボタン)
-- [ ] `docs/screenshots/02-widget-chat.png` — 質問送信〜AI自動応答
-- [ ] `docs/screenshots/03-widget-escalate.png` — オペレーターへの引き継ぎ案内バナー
-- [ ] `docs/screenshots/04-widget-closed-conversation.png` — 対応完了後の「新しいお問い合わせを始める」
-- [ ] `docs/screenshots/05-admin-login.png` — 管理画面ログイン画面
-- [ ] `docs/screenshots/06-admin-board.png` — 対応待ち/自分の対応中ボード
-- [ ] `docs/screenshots/07-admin-conversation.png` — 個別会話画面(担当・返信・対応完了)
-- [ ] `docs/screenshots/08-widget-embed-allowed.png` — 許可オリジン(例: 4000番)での埋め込み成功
-- [ ] `docs/screenshots/09-widget-embed-blocked.png` — 不許可オリジン(例: 5000番)での埋め込みブロック(DevTools Consoleのフレームエラー含む)
+| # | ファイル | 撮影時刻 | 割り当て案(未確認・暫定) |
+|---|---|---|---|
+| 1 | [`docs/screenshots/スクリーンショット 2026-12-14 220445.png`](docs/screenshots/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-14%20220445.png) | 22:04:45 | 要確認(他5枚と約3分離れており、最初に撮られたもの) |
+| 2 | [`docs/screenshots/スクリーンショット 2026-12-14 220730.png`](docs/screenshots/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-14%20220730.png) | 22:07:30 | 要確認 |
+| 3 | [`docs/screenshots/スクリーンショット 2026-12-14 220813.png`](docs/screenshots/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-14%20220813.png) | 22:08:13 | 要確認 |
+| 4 | [`docs/screenshots/スクリーンショット 2026-12-14 220903.png`](docs/screenshots/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-14%20220903.png) | 22:09:03 | 要確認 |
+| 5 | [`docs/screenshots/スクリーンショット 2026-12-14 220926.png`](docs/screenshots/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-14%20220926.png) | 22:09:26 | 要確認 |
+| 6 | [`docs/screenshots/スクリーンショット 2026-12-14 220942.png`](docs/screenshots/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-14%20220942.png) | 22:09:42 | 要確認 |
+
+**未確認**: 上記6枚がそれぞれ何の画面かは、ファイル名からは判断できないため未確認のままにしてある。内容を確認後、各行の説明を実際の画面名に差し替え、下記の「未撮影(TODO)」のうち該当するものを削除すること。
+
+**未撮影(TODO)**: 元のチェックリスト(9項目)のうち、上記6枚に該当しそうなものが無ければ、少なくとも次のいずれかは未撮影の可能性がある(内容確認後に要・不要を判断)。
+
+- [ ] ウィジェット折りたたみ時(トグルボタン)
+- [ ] 質問送信〜AI自動応答
+- [ ] オペレーターへの引き継ぎ案内バナー
+- [ ] 対応完了後の「新しいお問い合わせを始める」
+- [ ] 管理画面ログイン画面
+- [ ] 対応待ち/自分の対応中ボード
+- [ ] 個別会話画面(担当・返信・対応完了)
+- [ ] 許可オリジン(例: 4000番)での埋め込み成功
+- [ ] 不許可オリジン(例: 5000番)での埋め込みブロック(DevTools Consoleのフレームエラー含む)
 
 ---
 
@@ -216,8 +229,8 @@ npm run build && npm run start
 | 項目 | 結果 | 確認方法 |
 |---|---|---|
 | ウィジェットの会話分離(RLS・Realtime) | **14/14** | `scripts/verify-widget-isolation.mjs` |
-| 管理画面API(担当・返信・対応完了 等) | **14/14** | 管理画面APIの検証スクリプト |
-| AI応答API(営業時間内) | **13/13** | `scripts/check-ai-api.ts`(`TEST_PHASE=business-hours`) |
+| 管理画面API(担当・返信・対応完了 等) | **14/14** | `scripts/check-admin-api.ts` |
+| AI応答API(営業時間内) | **13/13** | `scripts/check-ai-api.ts`(`TEST_PHASE=business-hours`)。営業時間内の時刻を指定して実行(`BUSINESS_HOURS_OVERRIDE_NOW`、開発専用)。営業時間外に通常実行すると、`escalation_reason`が`after_hours`に上書きされるため一部が不一致になるが、これは設計どおりの動き |
 | AI応答API(営業時間外) | **3/3** | `scripts/check-ai-api.ts`(`TEST_PHASE=after-hours`) |
 | FAQの言い換え質問(別の言い回し、6問×3回=18回) | **18/18がfaq_answer** | `scripts/check-faq-paraphrase-coverage.ts`。引用FAQもすべて期待どおり |
 | FAQに近いが回答に書かれていない質問(3種×5回=15回) | 修正前: 2問で誤引用(FAQにない注記・質問に答えていないFAQの引用) → 修正後: **15/15がescalateで安定** | `scripts/check-faq-adjacent-robustness.ts`。system-prompt.tsのfaq_answer条件強化前後で比較 |
@@ -264,6 +277,9 @@ FAQのテーマには近いが回答文には書かれていない質問(例:「
 - Realtimeの再購読時の読み直し処理、および購読状態のログ出力は未実装(7章⑥参照)。
 - 動作確認はFAQ18件の範囲で行っており、より多くのFAQ件数での検証は行っていない。
 - Shopify等の外部システム連携、感情分析、利用状況ダッシュボードはPhase 2の対象であり、今回は実装していない。
+- 雑談や使い方の細かい質問の判定は、一般化の確認(8ケース)で3件が期待と異なった(いずれも人に回る安全側)。判定はプロンプトによるため、言い換えで揺れる可能性がある。
+- 動作確認はローカル環境まで。本番へのデプロイは行っていない。
+- 管理画面のログインはSupabase標準メールを使っており送信回数に上限があるため、本番では独自のメール送信設定が必要。
 
 ---
 

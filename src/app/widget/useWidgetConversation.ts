@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { createWidgetClient } from "@/lib/supabase/widget-client";
+import { createWidgetClient, ensureAnonymousSession } from "@/lib/supabase/widget-client";
 import type { ConversationRow, MessageRow } from "@/lib/types";
 import { messageForErrorCode } from "./errorMessages";
 
@@ -105,14 +105,11 @@ export function useWidgetConversation() {
 
     async function init() {
       try {
-        const { data: sessionData } = await client.auth.getSession();
-        let userId = sessionData.session?.user.id ?? null;
-        if (!userId) {
-          const { data, error } = await client.auth.signInAnonymously();
-          if (error || !data.user) throw error ?? new Error("anonymous sign-in failed");
-          userId = data.user.id;
-        }
+        // 会話作成の前に、必ずこのクライアントの匿名セッションを1つに確定させる
+        // (signInAnonymouslyの二重実行を避け、以降の全呼び出しで同じauth.uidを使うため)。
+        const session = await ensureAnonymousSession(client);
         if (cancelled) return;
+        const userId = session.user.id;
         userIdRef.current = userId;
 
         const storedId = localStorage.getItem(CONVERSATION_ID_STORAGE_KEY);
@@ -145,8 +142,9 @@ export function useWidgetConversation() {
   const callAiRespond = useCallback(async (conversationId: string, lastMessageId: string) => {
     setAiResponding(true);
     try {
-      const { data: sessionData } = await clientRef.current.auth.getSession();
-      const token = sessionData.session?.access_token;
+      const token = await ensureAnonymousSession(clientRef.current)
+        .then((session) => session.access_token)
+        .catch(() => undefined);
       if (!token) {
         setErrorMessage(messageForErrorCode("UNAUTHORIZED"));
         return;

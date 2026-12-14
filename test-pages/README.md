@@ -1,13 +1,13 @@
 # ウィジェット埋め込み確認手順(別オリジン)
 
-`host.html` は widget アプリ(ポート3003)とは別オリジンから配信して確認する。
+`host.html` は widget アプリ(ポート3000)とは別オリジンから配信して確認する。
 同一オリジン(同じポート)で開くと `frame-ancestors 'self' ...` の `'self'` に該当してしまい、
 許可リストの検証にならないため注意。
 
 ## 1. widget アプリを起動する
 
 ```
-npm run dev -- -p 3003
+npm run dev
 ```
 
 `.env.local` の `ALLOWED_WIDGET_ORIGINS` に、下記で使うホストページのオリジンを含めておく。
@@ -41,7 +41,7 @@ npx serve test-pages -p 5000
 DevTools Consoleに次のようなCSP違反ログが出ること:
 
 ```
-Refused to display 'http://localhost:3003/' in a frame because it set 'X-Frame-Options'
+Refused to display 'http://localhost:3000/' in a frame because it set 'X-Frame-Options'
 to 'deny' / violates the following Content Security Policy directive: "frame-ancestors ...".
 ```
 

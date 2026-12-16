@@ -30,7 +30,10 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   return (
     <div className="admin-shell">
       <header className="admin-header">
-        <Link href="/admin">対応待ちボード</Link>
+        <nav className="admin-header-nav">
+          <Link href="/admin">対応待ちボード</Link>
+          <Link href="/admin/faqs">FAQ管理</Link>
+        </nav>
         <div className="admin-header-right">
           <span>{operatorRow?.display_name ?? data.user.email}</span>
           <LogoutButton />

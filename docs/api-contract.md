@@ -134,7 +134,8 @@ CORSヘッダーではなく`/widget/*`ルートの`Content-Security-Policy: fra
 
 ### 3.5 FAQ注入
 
-`faqs`18件をservice_role経由で全件取得し、system promptにそのまま埋め込む(embedding検索は不要)。
+`faqs`のうち`is_active=true`の行をservice_role経由で全件取得し、system promptにそのまま埋め込む(embedding検索は不要)。
+件数・番号は固定しない(管理画面からの追加・無効化に追従する。`is_active=false`のFAQは注入対象から除外、5.6参照)。
 
 ### 3.6 Claude構造化出力(forced tool-use)
 
@@ -152,7 +153,7 @@ CORSヘッダーではなく`/widget/*`ルートの`Content-Security-Policy: fra
 
 旧`escalate: boolean`は廃止し、応答の種類を`kind`一つに統合した(zodスキーマは`src/lib/api/schemas.ts`)。
 
-- **`kind === 'faq_answer'`**: `faqIds`は保存前に1〜18の実在するidと突き合わせ、存在しないidは**警告ログを出して黙って除外**する
+- **`kind === 'faq_answer'`**: `faqIds`は保存前に、取得した`faqs`(`is_active=true`)の実在するidと突き合わせ、存在しない(または無効化済みの)idは**警告ログを出して黙って除外**する
   (AIの軽微な番号ミスで応答全体を失敗させない)。実在するidのみ`message_faq_citations`にINSERT。
   **フィルタ後に`faqIds`が0件になった場合**、`faq_answer`のまま返すことはせず`kind='escalate'`・
   `escalationReason='no_faq_match'`として扱う(根拠FAQが実在しないのにFAQ回答として即答しない)。
@@ -225,11 +226,11 @@ Next.js 16では`middleware.ts`が`proxy.ts`に名称変更された(エクス�
 
 ## 5. オペレーターAPI詳細仕様
 
-管理画面の3エンドポイント(返信・claim・close)はいずれもCookieベースのセッション(4.2)を使う。
+管理画面のエンドポイント(返信・claim・close・FAQ管理)はいずれもCookieベースのセッション(4.2)を使う。
 
 ### 5.0 CSRF対策(Origin検証)
 
-Cookie認証はCSRFに弱いため、**状態を変更するこの3エンドポイントすべてで`Origin`ヘッダーを検証する**(案件3と同じ方針)。
+Cookie認証はCSRFに弱いため、**状態を変更するエンドポイントすべてで`Origin`ヘッダーを検証する**(案件3と同じ方針。`requireOperator`、5.6のFAQ管理APIも含む)。
 
 - リクエストの`Origin`ヘッダーが`serverConfig.siteUrl`(`NEXT_PUBLIC_SITE_URL`)と一致しない場合は`FORBIDDEN`で即座に拒否する。
 - `Origin`ヘッダー自体が存在しない場合も拒否する(ブラウザの通常のfetch/XHRには常に付与されるため、欠落を許可しない)。
@@ -253,6 +254,18 @@ Cookie認証はCSRFに弱いため、**状態を変更するこの3エンドポ�
 // request: body無し
 // response (ok時)
 { conversation: ConversationRow }
+
+// POST /api/operator/faqs (FAQ新規作成)
+// POST /api/operator/faqs/:id (FAQ更新。is_activeの切替もこの1本で行う)
+// request (両方とも全項目必須。src/lib/api/schemas.ts: faqUpsertRequestSchema)
+{
+  category: "在庫" | "配送" | "返品" | "商品質問" | "その他";
+  question: string; // trim後1〜200文字
+  answer: string;    // trim後1〜1000文字
+  isActive: boolean; // 新規作成時は常にtrueとして扱う(リクエスト値は無視)
+}
+// response (ok時)
+{ faq: FaqRow }
 ```
 
 ### 5.2 claimの原子的UPDATE
@@ -302,6 +315,21 @@ INSERTする行は`sender_type = 'operator'`・`sender_operator_id = :callerUser
 | claim: 既に割当済み/待ち行列外(5.2) | `CONFLICT` |
 | close: 自分の担当でない/既に`closed`(5.3) | `CONFLICT` |
 | リクエストボディがスキーマ不正(返信の`content`) | `VALIDATION_ERROR` |
+| 対象`faqId`が存在しない(5.6) | `NOT_FOUND` |
+| FAQ入力がスキーマ不正、または件数・合計文字数上限超過(5.6) | `VALIDATION_ERROR` |
+
+### 5.6 FAQ管理API(`/api/operator/faqs`系)
+
+- 新規作成(`POST /api/operator/faqs`)・更新(`POST /api/operator/faqs/:id`、`is_active`切替もこれに統合)の2本のみ。
+  専用の削除/無効化エンドポイントは作らない。`requireOperator`(5.0のOrigin検証込み)を両方で通す。
+- FAQ本文はすべてのリクエストで全件そのままプロンプトに埋め込まれる(3.5)ため、以下の上限をAPIハンドラ側で検証する(DBアクセスを伴うためzodの範囲外):
+  - 有効(`is_active=true`)なFAQは**50件**まで。
+  - 有効なFAQの`question`+`answer`の合計文字数は**20,000文字**まで。
+  - 件数チェックは「新規作成」と「更新時に`is_active`が`false`→`true`に変わる場合」のみ行う。文字数チェックは「更新後の状態が`is_active=true`になる場合」は常に行う(内容編集で文字数が増えるケースも捕まえるため)。
+  - 超過時は`VALIDATION_ERROR`+日本語の説明文を返す。
+- 削除は物理delete・論理削除(`is_active`)のいずれも、既存の`message_faq_citations.faq_id`参照(2章)を壊さないよう、管理画面の通常操作としては**無効化(`is_active=false`)のみ**提供し、物理deleteの導線は用意しない。
+- `is_active=false`のFAQは、FAQ注入(3.5)・`faqIds`実在確認(3.6)の両方から自動的に除外される(`fetchAllFaqs()`が`is_active=true`のみ取得するため)。
+- `id`はDBのシーケンス(`db/004_faq_admin.sql`の`faqs_id_seq`、既存手動採番1-18の続きから開始)に採番を任せ、APIハンドラ側では指定しない。
 
 ---
 

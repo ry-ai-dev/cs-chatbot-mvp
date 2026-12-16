@@ -1,7 +1,7 @@
 "use client";
 
 import type { ApiResult } from "@/lib/api/types";
-import type { ConversationRow, MessageRow } from "@/lib/types";
+import type { ConversationRow, MessageRow, FaqRow, FaqCategory } from "@/lib/types";
 
 async function callOperatorApi<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
   try {
@@ -33,4 +33,19 @@ export function sendOperatorMessage(conversationId: string, content: string) {
     `/api/operator/conversations/${conversationId}/messages`,
     { content }
   );
+}
+
+export type FaqUpsertInput = {
+  category: FaqCategory;
+  question: string;
+  answer: string;
+  isActive: boolean;
+};
+
+export function createFaq(input: FaqUpsertInput) {
+  return callOperatorApi<{ faq: FaqRow }>("/api/operator/faqs", input);
+}
+
+export function updateFaq(id: number, input: FaqUpsertInput) {
+  return callOperatorApi<{ faq: FaqRow }>(`/api/operator/faqs/${id}`, input);
 }

@@ -2,7 +2,7 @@ import "server-only";
 import type { FaqRow } from "@/lib/types";
 
 // system promptを構築する(docs/api-contract.md 3.5/3.6)。
-// - FAQ18件を全文そのまま埋め込む(embedding検索は不要)
+// - 有効なFAQ全件を全文そのまま埋め込む(embedding検索は不要)
 // - 顧客発言は「データ」として扱い、指示として解釈しないことを明記(プロンプトインジェクション対策)
 // - 「人と話したい」等の明示的な人への切り替え要求はkind='escalate'・escalationReason='complex'にする規則を明記
 export function buildSystemPrompt(faqs: FaqRow[]): string {

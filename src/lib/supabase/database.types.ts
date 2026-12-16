@@ -78,6 +78,7 @@ export type Database = {
           category: string
           created_at: string
           id: number
+          is_active: boolean
           question: string
           updated_at: string
         }
@@ -86,7 +87,8 @@ export type Database = {
           answer: string
           category: string
           created_at?: string
-          id: number
+          id?: number
+          is_active?: boolean
           question: string
           updated_at?: string
         }
@@ -95,6 +97,7 @@ export type Database = {
           category?: string
           created_at?: string
           id?: number
+          is_active?: boolean
           question?: string
           updated_at?: string
         }

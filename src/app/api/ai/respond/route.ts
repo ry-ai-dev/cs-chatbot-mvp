@@ -17,6 +17,9 @@ import {
 } from "@/lib/ai/fallback-texts";
 import type { EscalationReason, MessageRow } from "@/lib/types";
 
+// Claude呼び出しのタイムアウト(20秒、src/lib/ai/claude-respond.ts)より余裕を持たせる。
+export const maxDuration = 30;
+
 // ロック失効(30秒。db/003_ai_turn_guard.sql参照)より確実に短い猶予で判定する。
 const LOCK_STALE_SECONDS = 30;
 const HISTORY_LIMIT = 20;

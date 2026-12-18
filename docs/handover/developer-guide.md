@@ -130,16 +130,49 @@ BUSINESS_HOURS_OVERRIDE_NOW=2026-12-14T14:00:00+09:00 npm run dev
 
 ---
 
-## 9. デプロイ(Vercel)【準備中】
+## 9. デプロイ(Vercel)
 
-以下は実施後にあらためて更新します。
+Hobbyプランで実際にデプロイした手順と注意点です。
 
-- Vercelへの環境変数の登録(上記2章の項目)
-- Supabase側のRedirect URLs設定
-- `ALLOWED_WIDGET_ORIGINS` に本番の埋め込み先オリジンを設定
-- Vercelの Deployment Protection(Vercel Authentication / All Deployments)の設定
-- 本番環境で `BUSINESS_HOURS_OVERRIDE_NOW` が**未設定**であることの確認
-- Anthropic側の利用上限設定
+### 9.1 プロジェクトとドメイン
+
+- Vercelプロジェクト名: `cs-chatbot-mvp`
+- 本番URL: `https://cs-chatbot-mvp-dusky.vercel.app`
+  - `*.vercel.app` のプロジェクト名が既に他の人に使用されていたため、Vercelが `-dusky` 付きの別ドメインを自動的に割り当てた。**Vercelの Domains に実際に表示されたURLをそのまま使うこと**(`https://cs-chatbot-mvp.vercel.app` のように予想で決め打ちしない)。
+
+### 9.2 環境変数(登録する名前と順番)
+
+以下7つを、Vercelの Settings → Environment Variables に登録する(値はこの資料にも書かない)。
+
+1. `NEXT_PUBLIC_SUPABASE_URL`
+2. `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+3. `SUPABASE_SERVICE_ROLE_KEY` — **Sensitiveにする**
+4. `ANTHROPIC_API_KEY` — **Sensitiveにする**
+5. `ANTHROPIC_MODEL`
+6. `NEXT_PUBLIC_SITE_URL` — Vercelの Domains に実際に表示されたURL(末尾にスラッシュを付けない)
+7. `ALLOWED_WIDGET_ORIGINS` — 本番の埋め込み先オリジン(末尾にスラッシュを付けない)
+
+`BUSINESS_HOURS_OVERRIDE_NOW` は**登録しない**(開発・テスト専用。2章参照。本番で設定してしまうと営業時間判定が固定時刻のままになる)。
+
+### 9.3 Vercel側の設定
+
+- Node: `24.x`(`package.json` の `engines.node`)
+- リージョン: `hnd1`(`vercel.json`)
+- `/api/ai/respond` の `maxDuration`: 30秒
+- Deployment Protection: **Vercel Authentication**を**All Deployments**で有効化する。Vercelにログインしたチームメンバー以外は画面を開けなくなる(課題用の一時公開のため。未保護にすると誰でもAI応答を呼び出せてAnthropicの費用が発生しうる)。
+
+### 9.4 Supabase側の設定
+
+- Authentication → URL Configuration → Redirect URLs に、本番URL基準の `https://<実際のドメイン>/**` を追加する(ローカル用の設定は3.4節参照。本番URLは9.1節の実際のドメインを使う)。
+
+### 9.5 つまずき・注意点
+
+1. **ドメインは予想で決め打ちしない**: `*.vercel.app` のプロジェクト名が使用済みだと、Vercelが別のURL(`-xxxx`付き)を割り当てる。`NEXT_PUBLIC_SITE_URL` と `ALLOWED_WIDGET_ORIGINS` は、Vercelの Domains に表示された実際のURLをコピーして登録すること(手で打たない)。
+2. **`NEXT_PUBLIC_SITE_URL` 変更後はビルドキャッシュに注意**: `NEXT_PUBLIC_` 接頭辞の環境変数はビルド時にコードへ静的インライン化される。値を変更した後に再デプロイする際は「Use existing Build Cache」のチェックを外して再ビルドしないと、古い値のまま反映されないことがある。
+3. **末尾スラッシュを付けない**: `NEXT_PUBLIC_SITE_URL` と `ALLOWED_WIDGET_ORIGINS` の末尾にスラッシュを付けると、オペレーターAPIのOrigin完全一致チェック(`src/app/api/operator/_lib/guard.ts`)が失敗する。
+4. **SupabaseのRedirect URLs登録を忘れない**: 9.4節の設定をしないと、マジックリンクのログインがSupabase側で拒否される。
+5. **秘密情報はSensitiveにする**: `SUPABASE_SERVICE_ROLE_KEY` と `ANTHROPIC_API_KEY` は、Vercelの環境変数設定画面で**Sensitive**を指定し、登録後にダッシュボード上で値が見えないようにする。
+6. **Supabase標準メールの送信上限に注意**: 1時間に2通までしか送れないため、本番でオペレーターのマジックリンクログインを連続で確認すると上限に到達する。本番運用では独自のSMTP設定が必要。
 
 ---
 
